@@ -1,6 +1,6 @@
 {
   "name": "dynamic-datatable-extension",
-  "version": "7.0.0",
+  "version": "8.4.37",
   "main": "index.js",
   "scripts": {
     "build": "webpack --mode production",

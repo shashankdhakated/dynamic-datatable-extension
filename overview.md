@@ -1,8 +1,13 @@
 # 🚀 Dynamic Data Table Extension for Azure DevOps
 
+[![GitHub](https://img.shields.io/badge/GitHub-Repository-blue?logo=github)](https://github.com/shashankdhakated/dynamic-datatable-extension) [![Issues](https://img.shields.io/badge/GitHub-Issues-red?logo=github)](https://github.com/shashankdhakated/dynamic-datatable-extension/issues)
+
 **Transform your Azure DevOps work items with powerful, customizable data tables!**
 
 This extension provides a **fully configurable data table control** that can be added to any work item type. Create custom tables with your own columns, data types, and validation rules - all through simple JSON configuration.
+
+> **📦 Source Code:** [https://github.com/shashankdhakated/dynamic-datatable-extension](https://github.com/shashankdhakated/dynamic-datatable-extension)  
+> **🐛 Report Issues:** [https://github.com/shashankdhakated/dynamic-datatable-extension/issues](https://github.com/shashankdhakated/dynamic-datatable-extension/issues)
 
 ![Extension in Action](images/full_size_extension.png)
 *Dynamic Data Table Extension showing custom columns in a work item*

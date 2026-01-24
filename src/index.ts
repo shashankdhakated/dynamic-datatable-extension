@@ -34,7 +34,7 @@ interface TableConfiguration {
 // Dynamic row type - key-value pairs with optional _id
 type DynamicRow = { [columnId: string]: any; _id?: number };
 
-const VERSION = "8.4.7";
+const VERSION = "8.4.37";
 const DEBUG_MODE = false;
 
 function log(...args: any[]) { if (DEBUG_MODE) console.log("[DTCTL]", ...args); }
@@ -105,6 +105,80 @@ function getColumnConfiguration(): TableConfiguration {
   
   log("Column configuration:", columnConfig);
   return columnConfig;
+}
+
+/* Get font configuration from extension inputs */
+function getFontConfiguration(): { fontFamily: string; fontSize: string } {
+  const cfg = SDK.getConfiguration() as any;
+  let fontFamily = cfg?.witInputs?.FontFamily?.trim?.() || "";
+  let fontSize = cfg?.witInputs?.FontSize?.trim?.() || "";
+  
+  // Handle dropdown values - extract actual font name/size
+  if (fontFamily && fontFamily.includes("Default")) {
+    fontFamily = ""; // Use system default
+  }
+  
+  if (fontSize && fontSize.includes("Default")) {
+    fontSize = ""; // Use system default
+  }
+  
+  log("Font configuration:", { fontFamily, fontSize });
+  return { fontFamily, fontSize };
+}
+
+/* Get show tip configuration */
+function getShowTipConfiguration(): boolean {
+  const cfg = SDK.getConfiguration() as any;
+  const showTip = cfg?.witInputs?.ShowTip;
+  
+  // Default to true if not specified
+  if (showTip === undefined || showTip === null) {
+    return true;
+  }
+  
+  // Handle boolean or string values
+  if (typeof showTip === 'boolean') {
+    return showTip;
+  }
+  
+  // Handle string "true"/"false"
+  return showTip.toString().toLowerCase() === 'true';
+}
+
+/* Apply font configuration to the page */
+function applyFontConfiguration() {
+  const { fontFamily, fontSize } = getFontConfiguration();
+  const root = document.documentElement;
+  
+  // Apply font family if provided and not default
+  if (fontFamily && !fontFamily.includes("Default")) {
+    // Add system font fallbacks for safety
+    const fontWithFallback = `${fontFamily}, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif`;
+    root.style.setProperty('--az-font', fontWithFallback);
+    log("Applied font family:", fontWithFallback);
+  }
+  
+  // Apply font size if provided and valid
+  if (fontSize && !fontSize.includes("Default")) {
+    const parsedSize = parseInt(fontSize, 10);
+    if (!isNaN(parsedSize) && parsedSize >= 8 && parsedSize <= 32) {
+      root.style.setProperty('--az-font-size', `${parsedSize}px`);
+      log("Applied font size:", `${parsedSize}px`);
+    } else {
+      log("Invalid font size, using default:", fontSize);
+    }
+  }
+}
+
+/* Apply tip visibility configuration */
+function applyTipVisibility() {
+  const showTip = getShowTipConfiguration();
+  const tipElement = document.querySelector('.azdo-hint') as HTMLElement;
+  
+  if (tipElement) {
+    tipElement.style.display = showTip ? 'block' : 'none';
+    log("Tip visibility:", showTip ? 'visible' : 'hidden');
+  }
 }
 
 /* ───────────────────────── HTML-field sanitation ───────────────────────── */
@@ -695,6 +769,12 @@ const provider = () => ({
   onLoaded: async () => {
     try {
       setStatus("Loading...");
+
+      // Apply font configuration first (before rendering anything)
+      applyFontConfiguration();
+      
+      // Apply tip visibility
+      applyTipVisibility();
 
       // Load configurations
       dataFieldRefName = getConfiguredField();
